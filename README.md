@@ -18,6 +18,18 @@ npm test
 npm run build
 ```
 
+## Windows Desktop App
+
+Download the current Windows installer from the [GitHub Releases page](https://github.com/KuangjiuWang/three-piece-siege-game/releases).
+
+To build the installer locally:
+
+```powershell
+npm run build:desktop
+```
+
+This requires Rust and the Microsoft C++ Build Tools. Pushing a `v*` tag builds and publishes the same installer through GitHub Actions.
+
 ## Rule Decisions Confirmed During Development
 
 - After a relocation, inspect only the moved piece's row and column.
