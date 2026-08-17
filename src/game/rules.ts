@@ -1,0 +1,2 @@
+export const INITIAL_PIECES_PER_PLAYER = 4;
+export const PIECES_REMAINING_TO_LOSE = 2;
