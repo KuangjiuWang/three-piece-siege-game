@@ -1,9 +1,13 @@
 import { countPieces, opponentOf } from "./board";
 import { getAllLegalRelocations } from "./moves";
 import { PIECES_REMAINING_TO_LOSE } from "./rules";
-import type { Board, GameOutcome, Player } from "./types";
+import type { Board, DrawOutcome, Player, WinOutcome } from "./types";
 
-export function getCaptureOutcome(board: Board, mover: Player): GameOutcome | null {
+export function getThreefoldRepetitionOutcome(): DrawOutcome {
+  return { winner: null, loser: null, reason: "threefoldRepetition" };
+}
+
+export function getCaptureOutcome(board: Board, mover: Player): WinOutcome | null {
   const loser = opponentOf(mover);
   if (countPieces(board, loser) !== PIECES_REMAINING_TO_LOSE) {
     return null;
@@ -16,7 +20,7 @@ export function getCaptureOutcome(board: Board, mover: Player): GameOutcome | nu
   };
 }
 
-export function getNoLegalMovesOutcome(board: Board, activePlayer: Player): GameOutcome | null {
+export function getNoLegalMovesOutcome(board: Board, activePlayer: Player): WinOutcome | null {
   if (getAllLegalRelocations(board, activePlayer).length > 0) {
     return null;
   }
