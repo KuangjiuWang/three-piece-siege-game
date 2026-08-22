@@ -1,8 +1,18 @@
 import { getPieceOwner, opponentOf } from "./board";
 import { findCaptureCandidatesForMovedPiece, removeCapturedPiece } from "./capture";
 import { getAllLegalRelocations, relocatePiece, validateRelocateAction } from "./moves";
-import { createInitialGameState, createStateSnapshot, validateGameState } from "./state";
-import { getCaptureOutcome, getNoLegalMovesOutcome } from "./winner";
+import {
+  createInitialGameState,
+  createStateSnapshot,
+  gamePositionKey,
+  validateGameState,
+} from "./state";
+import {
+  getCaptureOutcome,
+  getNoLegalMovesOutcome,
+  getThreefoldRepetitionOutcome,
+} from "./winner";
+import { REPETITION_COUNT_TO_DRAW } from "./rules";
 import type {
   CaptureCandidate,
   CompletedTurn,
@@ -73,7 +83,23 @@ function completeTurn(
       pendingTurn: null,
       outcome: null,
     };
-    settled = getNoLegalMovesOutcome(nextBase.board, nextPlayer) === null ? nextBase : resolveNoLegalMoves(nextBase);
+    const noLegalMovesOutcome = getNoLegalMovesOutcome(nextBase.board, nextPlayer);
+    if (noLegalMovesOutcome !== null) {
+      settled = resolveNoLegalMoves(nextBase);
+    } else {
+      const repetitionCounts = { ...state.repetitionCounts };
+      const key = gamePositionKey(nextBase.board, nextBase.activePlayer);
+      repetitionCounts[key] = (repetitionCounts[key] ?? 0) + 1;
+      settled =
+        repetitionCounts[key] >= REPETITION_COUNT_TO_DRAW
+          ? {
+              ...nextBase,
+              phase: "gameOver",
+              outcome: getThreefoldRepetitionOutcome(),
+              repetitionCounts,
+            }
+          : { ...nextBase, repetitionCounts };
+    }
   }
 
   const completedTurn: CompletedTurn = {

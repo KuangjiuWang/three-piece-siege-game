@@ -64,6 +64,8 @@ This requires Rust and the Microsoft C++ Build Tools. Pushing a `v*` tag builds 
 - A capture is mandatory whenever exactly one valid capture is available.
 - When both inspected lines are valid, the moving player chooses one and only one target is removed.
 - A player with no legal relocation loses immediately.
+- A full position (board plus active player) is drawn on its third occurrence; capture and
+  immobility losses take priority over the repetition draw.
 
 ## Structure
 

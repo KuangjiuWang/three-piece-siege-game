@@ -67,6 +67,7 @@ function candidateDescription(candidate: CaptureCandidate): string {
 
 function outcomeMessage(state: GameState): string | null {
   if (state.outcome === null) return null;
+  if (state.outcome.reason === "threefoldRepetition") return "三次重复，和棋";
   const condition = state.outcome.reason === "noLegalMoves" ? "对方无合法移动" : "对方仅剩两子";
   return `${playerName(state.outcome.winner)}胜出：${condition}`;
 }
@@ -258,9 +259,18 @@ export default function App() {
 
             {game.outcome !== null && (
               <div className="result-overlay" role="status" aria-live="assertive">
-                <span className={`result-piece ${playerClass(game.outcome.winner)}`} aria-hidden="true" />
-                <strong>{playerName(game.outcome.winner)}胜出</strong>
-                <span>{game.outcome.reason === "noLegalMoves" ? "对方无合法移动" : "对方仅剩两子"}</span>
+                {game.outcome.reason === "threefoldRepetition" ? (
+                  <>
+                    <strong>三次重复，和棋</strong>
+                    <span>完整局面第三次出现</span>
+                  </>
+                ) : (
+                  <>
+                    <span className={`result-piece ${playerClass(game.outcome.winner)}`} aria-hidden="true" />
+                    <strong>{playerName(game.outcome.winner)}胜出</strong>
+                    <span>{game.outcome.reason === "noLegalMoves" ? "对方无合法移动" : "对方仅剩两子"}</span>
+                  </>
+                )}
                 <button type="button" onClick={reset}>
                   <RefreshCw aria-hidden="true" size={17} />
                   再来一局

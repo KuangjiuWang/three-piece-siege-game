@@ -8,6 +8,7 @@ import {
   getAllLegalRelocations,
   getCell,
   getLegalDestinations,
+  gamePositionKey,
   validateRelocateAction,
   type Board,
   type GameState,
@@ -27,6 +28,7 @@ function stateWith(board: Board, activePlayer: Player = "black"): GameState {
     phase: "awaitingMove",
     pendingTurn: null,
     outcome: null,
+    repetitionCounts: { [gamePositionKey(board, activePlayer)]: 1 },
     history: [],
     lastCompletedTurn: null,
   };
@@ -243,6 +245,33 @@ describe("capture predicate", () => {
 });
 
 describe("capture resolution and terminal conditions", () => {
+  it("declares a draw when the same full position occurs for the third time", () => {
+    let state = createInitialGameState();
+    const cycle = [
+      { type: "relocate" as const, from: { row: 4, col: 1 }, to: { row: 3, col: 1 } },
+      { type: "relocate" as const, from: { row: 1, col: 1 }, to: { row: 2, col: 1 } },
+      { type: "relocate" as const, from: { row: 3, col: 1 }, to: { row: 4, col: 1 } },
+      { type: "relocate" as const, from: { row: 2, col: 1 }, to: { row: 1, col: 1 } },
+    ];
+
+    for (let repetition = 0; repetition < 2; repetition += 1) {
+      for (const action of cycle) {
+        const result = applyAction(state, action);
+        expect(result.ok).toBe(true);
+        if (!result.ok) return;
+        state = result.state;
+      }
+    }
+
+    expect(state.phase).toBe("gameOver");
+    expect(state.outcome).toEqual({
+      winner: null,
+      loser: null,
+      reason: "threefoldRepetition",
+    });
+    expect(state.repetitionCounts[gamePositionKey(state.board, state.activePlayer)]).toBe(3);
+  });
+
   it("plays a complete legal game from the standard initial state to a documented win", () => {
     let state = createInitialGameState();
     const actions = [

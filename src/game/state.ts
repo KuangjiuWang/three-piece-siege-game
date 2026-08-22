@@ -13,14 +13,23 @@ import { getAllLegalRelocations } from "./moves";
 import { PIECES_REMAINING_TO_LOSE } from "./rules";
 import type { GameState, RuleError, StateSnapshot } from "./types";
 
+export function gamePositionKey(
+  board: GameState["board"],
+  activePlayer: GameState["activePlayer"],
+): string {
+  return `${board.map((row) => row.join(",")).join("/")}|${activePlayer}`;
+}
+
 export function createInitialGameState(): GameState {
+  const board = createInitialBoard();
   return {
-    board: createInitialBoard(),
+    board,
     activePlayer: "black",
     turnNumber: 1,
     phase: "awaitingMove",
     pendingTurn: null,
     outcome: null,
+    repetitionCounts: { [gamePositionKey(board, "black")]: 1 },
     history: [],
     lastCompletedTurn: null,
   };
@@ -70,6 +79,18 @@ export function validateGameState(state: unknown): RuleError | null {
   if (!Array.isArray(candidate.history)) {
     return invalidState("Game history must be an array.");
   }
+  if (
+    typeof candidate.repetitionCounts !== "object" ||
+    candidate.repetitionCounts === null ||
+    Array.isArray(candidate.repetitionCounts)
+  ) {
+    return invalidState("Repetition counts must be an object.");
+  }
+  for (const count of Object.values(candidate.repetitionCounts)) {
+    if (!Number.isInteger(count) || count < 1) {
+      return invalidState("Repetition counts must be positive integers.");
+    }
+  }
 
   const blackCount = countPieces(candidate.board, "black");
   const whiteCount = countPieces(candidate.board, "white");
@@ -80,6 +101,15 @@ export function validateGameState(state: unknown): RuleError | null {
   if (candidate.phase === "gameOver") {
     if (candidate.pendingTurn !== null || candidate.outcome === null) {
       return invalidState("A finished game must have an outcome and no pending capture.");
+    }
+    if (candidate.outcome.reason === "threefoldRepetition") {
+      if (candidate.outcome.winner !== null || candidate.outcome.loser !== null) {
+        return invalidState("A repetition draw cannot have a winner or loser.");
+      }
+      if (candidate.repetitionCounts[gamePositionKey(candidate.board, candidate.activePlayer)] < 3) {
+        return invalidState("A repetition draw requires the current position to occur three times.");
+      }
+      return null;
     }
     if (
       !isPlayer(candidate.outcome.winner) ||
@@ -105,6 +135,9 @@ export function validateGameState(state: unknown): RuleError | null {
 
   if (candidate.outcome !== null) {
     return invalidState("An active game cannot already have an outcome.");
+  }
+  if (candidate.repetitionCounts[gamePositionKey(candidate.board, candidate.activePlayer)] < 1) {
+    return invalidState("The current position must have a repetition count.");
   }
   if (blackCount === PIECES_REMAINING_TO_LOSE || whiteCount === PIECES_REMAINING_TO_LOSE) {
     return invalidState("A player at two pieces must already have lost.");

@@ -59,13 +59,21 @@ export interface PendingTurn {
 
 export type Phase = "awaitingMove" | "awaitingCaptureChoice" | "gameOver";
 
-export type OutcomeReason = "piecesReducedToTwo" | "noLegalMoves";
+export type OutcomeReason = "piecesReducedToTwo" | "noLegalMoves" | "threefoldRepetition";
 
-export interface GameOutcome {
+export interface WinOutcome {
   readonly winner: Player;
   readonly loser: Player;
-  readonly reason: OutcomeReason;
+  readonly reason: "piecesReducedToTwo" | "noLegalMoves";
 }
+
+export interface DrawOutcome {
+  readonly winner: null;
+  readonly loser: null;
+  readonly reason: "threefoldRepetition";
+}
+
+export type GameOutcome = WinOutcome | DrawOutcome;
 
 export interface StateSnapshot {
   readonly board: Board;
@@ -93,6 +101,7 @@ export interface GameState {
   readonly phase: Phase;
   readonly pendingTurn: PendingTurn | null;
   readonly outcome: GameOutcome | null;
+  readonly repetitionCounts: Readonly<Record<string, number>>;
   readonly history: readonly CompletedTurn[];
   readonly lastCompletedTurn: CompletedTurn | null;
 }
