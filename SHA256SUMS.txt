@@ -1,5 +1,5 @@
-# SHA-256 manifest for the implementation metadata in commit
-# 61dc235dceb0f41d370bea067c6afaf59df18d5a.
+# SHA-256 manifest for the implementation metadata in the accompanying public artifact
+# commit. The manifest does not include its own hash.
 # This is not a manifest for the paper's proof certificates; those files are not present.
 E6DDFDDBAF6766E59487DC25F6D4B57633672FBAA3C3D51709F94CD4C21EA98E  README.md
 0641B01437892EBC5B55B0631C9C0C456C951286E0C22A99E8DFA32E24627D21  CONTRIBUTION.md
