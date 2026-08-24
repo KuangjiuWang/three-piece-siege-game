@@ -25,26 +25,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\reproduce.ps1
 ```
 
 The script installs the locked dependencies, runs the rules-engine tests, and performs a
-production build. It verifies this playable implementation; it does not claim to regenerate
-the safety certificates discussed in the accompanying paper.
-
-## Contribution and scope
-
-This repository is a reproducible, executable case study of a small finite game. Its
-contribution is the explicit TypeScript rules engine, regression tests, and playable web and
-desktop interfaces for the supplied Three-Piece Siege rules. It does not claim to introduce
-new safety-game theory. Any paper-level claim about a non-losing certificate must be backed by
-the separate solver, verifier, binary certificate files, fixed commit, SHA-256 manifest, and
-clean-room reproduction record; those proof artifacts are not included in this repository at
-present.
-
-## Artifact status
-
-The source files in this repository are the authoritative implementation of the playable
-game. The paper's proof artifacts (`safe6.bin`, `sigma.bin`, `values.bin`, `certify.c`, and
-the associated solver scripts) must be published in a versioned artifact bundle before the
-paper is described as fully reproducible. Until then, the repository should be read as the
-game implementation and test suite, not as a complete reproduction package for the proof.
+production build for the playable game.
 
 ## Windows Desktop App
 
